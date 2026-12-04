@@ -187,12 +187,16 @@ jobs:
       # Uses audit-ci so known-unfixable issues (expo@52 tar CVEs) can be
       # allowlisted in audit-ci.json without silencing all HIGH checks.
       - name: Audit production dependencies
-        run: npx --yes audit-ci@^7 --skip-dev
+        # The real lockfile lives at the workspace root (mobile-ide/), not
+        # in this package; point audit-ci at it. Config comes from
+        # ./audit-ci.json via the default resolver.
+        run: npx --yes audit-ci@^7 --skip-dev -d ..
 
       # Report dev dep issues (informational — non-blocking)
       - name: Audit dev dependencies
         run: npm audit --audit-level=critical
         continue-on-error: true
+        working-directory: mobile-ide
 
   # ── 6. Security — Static Analysis (Semgrep) ───────────────────────────────
   semgrep:
