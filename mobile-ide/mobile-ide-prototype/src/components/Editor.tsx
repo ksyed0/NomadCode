@@ -333,7 +333,9 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({
   onBlameTap,
   onToggleBlame,
 }, ref) {
-  const webViewRef    = useRef<WebView | null>(null);
+  // react-native-webview 14 exports WebView as a FunctionComponent; `any` here is
+  // the imperative handle (injectJavaScript, postMessage, etc.) exposed via ref.
+  const webViewRef    = useRef<any>(null);
   const loadedPathRef = useRef<string | null>(null);
 
   const t = useTheme();
@@ -807,7 +809,7 @@ function makeStyles(t: ThemeTokens) {
     previewHeaderText: { color: t.textMuted, fontSize: 10, fontWeight: '600', letterSpacing: 1 },
     webView:        { flex: 1, backgroundColor: t.bg },
     loadingOverlay: {
-      ...StyleSheet.absoluteFillObject, backgroundColor: t.bg,
+      ...StyleSheet.absoluteFill, backgroundColor: t.bg,
       alignItems: 'center', justifyContent: 'center', gap: 12, zIndex: 1,
     },
     loadingText:    { color: t.textMuted, fontSize: 13 },

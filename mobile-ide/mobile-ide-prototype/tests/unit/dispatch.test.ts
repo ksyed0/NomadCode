@@ -1,6 +1,22 @@
 /**
- * @jest-environment jsdom
+ * @jest-environment node
  */
+
+// RN 0.88's @react-native/jest-preset defines `window` on `global` with
+// defineProperties, which errors under the jsdom environment because jsdom
+// pre-defines `window` as non-configurable. We run under the node environment
+// and shim the module-load-time globals that src/terminal/bundle/index.ts
+// references: `window` (for receiveFromRN/ReactNativeWebView) and `document`
+// (for a DOMContentLoaded listener). The listener is a no-op under tests.
+type Shim = { window?: unknown; document?: unknown };
+if (!(globalThis as Shim).window) {
+  (globalThis as { window: typeof globalThis }).window = globalThis;
+}
+if (!(globalThis as Shim).document) {
+  (globalThis as { document: { addEventListener: () => void } }).document = {
+    addEventListener: () => {},
+  };
+}
 
 /**
  * Unit tests — dispatch() shell dispatcher
@@ -95,7 +111,11 @@ jest.mock('prettier/plugins/estree', () => ({}));
 /*  Import dispatch AFTER mocks are in place                                   */
 /* -------------------------------------------------------------------------- */
 
-import { dispatch } from '../../src/terminal/bundle/index';
+// Use require (not ES import) so the DOM shim at the top of this file is
+// guaranteed to have executed before src/terminal/bundle/index.ts loads and
+// touches `document` at module-top level.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { dispatch } = require('../../src/terminal/bundle/index') as typeof import('../../src/terminal/bundle/index');
 
 /* -------------------------------------------------------------------------- */
 /*  Helpers                                                                    */

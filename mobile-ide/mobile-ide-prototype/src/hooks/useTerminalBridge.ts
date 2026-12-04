@@ -39,7 +39,7 @@ export interface UseTerminalBridgeOptions {
 }
 
 export interface UseTerminalBridgeResult {
-  webViewRef: React.RefObject<WebView | null>;
+  webViewRef: React.RefObject<any | null>;
   sendToWebView: (msg: RNToWebView) => void;
   onMessage: (event: WebViewMessageEvent) => void;
 }
@@ -51,7 +51,9 @@ export interface UseTerminalBridgeResult {
 export function useTerminalBridge(
   options?: UseTerminalBridgeOptions,
 ): UseTerminalBridgeResult {
-  const webViewRef = useRef<WebView | null>(null);
+  // react-native-webview 14 exports WebView as a FunctionComponent; `any` here is
+  // the imperative handle (injectJavaScript, postMessage, etc.) exposed via ref.
+  const webViewRef = useRef<any>(null);
   const { onCommandComplete, onGetToken } = options ?? {};
 
   const sendToWebView = useCallback((msg: RNToWebView): void => {

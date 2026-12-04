@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
   scrim: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: '#00000066',
     zIndex: 10,
   },
