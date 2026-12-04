@@ -10,6 +10,21 @@ module.exports = {
     },
   },
 
+  // On failure, save a screenshot of the device + a logcat/syslog slice and
+  // the view hierarchy. These get uploaded by the CI "detox-artifacts-*"
+  // step so we can diagnose render failures that pass Detox's idle check
+  // but leave no views matching.
+  artifacts: {
+    rootDir: './artifacts',
+    plugins: {
+      log: 'failing',
+      screenshot: 'failing',
+      video: 'none',
+      instruments: 'none',
+      uiHierarchy: 'enabled',
+    },
+  },
+
   apps: {
     'ios.debug': {
       type: 'ios.app',

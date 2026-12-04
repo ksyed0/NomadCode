@@ -336,8 +336,14 @@ jobs:
         # the JS bundle, so the app fetches it from Metro on launch. Without
         # this step every test fails with "No elements found" because the app
         # is stuck on the red-box no-bundle screen.
+        working-directory: mobile-ide/mobile-ide-prototype
         run: |
-          nohup npx expo start --port 8081 --no-dev --minify > /tmp/metro.log 2>&1 &
+          mkdir -p artifacts
+          # Start Metro in DEV mode. A debug RN build requests
+          # `?dev=true&minify=false` on launch; serving a production bundle to
+          # a debug client crashes at startup. Save the log into ./artifacts
+          # so the "detox-artifacts-ios" step uploads it on failure.
+          nohup npx expo start --port 8081 > artifacts/metro.log 2>&1 &
           echo "metro_pid=$!" >> "$GITHUB_ENV"
           for i in {1..60}; do
             if curl -sf http://localhost:8081/status | grep -q "packager-status:running"; then
@@ -347,7 +353,7 @@ jobs:
             sleep 2
           done
           echo "Metro did not come up within 120s; dumping log:"
-          tail -200 /tmp/metro.log
+          tail -200 artifacts/metro.log
           exit 1
 
       - name: Run Detox E2E (iPad)
