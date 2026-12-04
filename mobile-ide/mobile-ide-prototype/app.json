@@ -45,7 +45,7 @@
             "deploymentTarget": "17.0"
           },
           "android": {
-            "minSdkVersion": 35,
+            "minSdkVersion": 30,
             "compileSdkVersion": 37,
             "targetSdkVersion": 36
           }
