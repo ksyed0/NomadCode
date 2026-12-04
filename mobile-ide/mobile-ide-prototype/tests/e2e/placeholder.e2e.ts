@@ -15,13 +15,33 @@
  *   6. Rotate to landscape (tablet) → sidebar + editor side-by-side
  */
 
+/**
+ * The first launch on a fresh install shows SetupWizard (3-step onboarding
+ * gated on `hasCompletedSetup`). Zustand persists that flag to AsyncStorage,
+ * so dismissing the wizard once in beforeAll survives every subsequent
+ * `reloadReactNative()` call in the same run.
+ */
+async function dismissSetupWizardIfVisible(): Promise<void> {
+  try {
+    await waitFor(element(by.id('setup-wizard'))).toBeVisible().withTimeout(5000);
+  } catch {
+    return; // Wizard not shown — user already onboarded this install.
+  }
+  await element(by.id('btn-next')).tap();          // Step 1 → 2 (theme)
+  await element(by.id('btn-next')).tap();          // Step 2 → 3 (font size)
+  await element(by.id('btn-skip')).tap();          // Step 3 "Skip for now" → completes setup
+  await waitFor(element(by.id('setup-wizard'))).not.toBeVisible().withTimeout(5000);
+}
+
 describe('NomadCode IDE — E2E smoke tests', () => {
   beforeAll(async () => {
     await device.launchApp({ newInstance: true });
+    await dismissSetupWizardIfVisible();
   });
 
   beforeEach(async () => {
     await device.reloadReactNative();
+    await dismissSetupWizardIfVisible();
   });
 
   it('launches and shows the status bar', async () => {
