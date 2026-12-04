@@ -187,7 +187,7 @@ jobs:
       # Uses audit-ci so known-unfixable issues (expo@52 tar CVEs) can be
       # allowlisted in audit-ci.json without silencing all HIGH checks.
       - name: Audit production dependencies
-        run: npx --yes audit-ci@^7 --omit=dev
+        run: npx --yes audit-ci@^7 --skip-dev
 
       # Report dev dep issues (informational — non-blocking)
       - name: Audit dev dependencies
