@@ -41,6 +41,8 @@ Thumbs.db
 
 # Testing
 .nyc_output
+junit.xml
+coverage/
 
 # React Native
 .expo/
