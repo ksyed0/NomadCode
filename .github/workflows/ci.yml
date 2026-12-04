@@ -456,26 +456,10 @@ jobs:
           # Detox runs an android.debug build. The debug variant fetches the JS
           # bundle from Metro on launch, so we must have Metro running before
           # `detox test` starts; without it the app crashes before Detox can
-          # connect. Everything runs inside the emulator-runner's single shell
-          # so Metro's lifetime matches the detox run.
-          script: |
-            cd mobile-ide/mobile-ide-prototype
-            nohup npx expo start --port 8081 --no-dev --minify > /tmp/metro.log 2>&1 &
-            METRO_PID=$!
-            trap "kill $METRO_PID || true" EXIT
-            for i in $(seq 1 60); do
-              if curl -sf http://localhost:8081/status | grep -q "packager-status:running"; then
-                echo "Metro is up"
-                break
-              fi
-              sleep 2
-            done
-            if ! curl -sf http://localhost:8081/status | grep -q "packager-status:running"; then
-              echo "Metro did not come up within 120s; dumping log:"
-              tail -200 /tmp/metro.log
-              exit 1
-            fi
-            npm run test:e2e:android
+          # connect. The emulator-runner's `script:` block is piped to sh
+          # line-by-line, so Metro start + wait + trap live in a committed
+          # shell script instead of inline.
+          script: bash mobile-ide/mobile-ide-prototype/scripts/run-e2e-android.sh
 
       - name: Upload E2E artifacts on failure
         uses: actions/upload-artifact@v7.0.1

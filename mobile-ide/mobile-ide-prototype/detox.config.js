@@ -54,7 +54,9 @@ module.exports = {
     'ipad.sim': {
       type: 'ios.simulator',
       device: {
-        type: 'iPad Pro 13-inch (M4)',
+        // M5 is the current iPad Pro on Xcode 26.4 / macos-26; the older M4
+        // name is no longer shipped with the runner image.
+        type: 'iPad Pro 13-inch (M5)',
       },
     },
     'iphone.sim': {
