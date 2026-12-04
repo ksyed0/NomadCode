@@ -48,9 +48,15 @@ describe('NomadCode IDE — E2E smoke tests', () => {
     await expect(element(by.text('NomadCode'))).toBeVisible();
   });
 
-  it('shows the file explorer on tablet layout', async () => {
-    await expect(element(by.text('EXPLORER'))).toBeVisible();
-  });
+  // The sidebar collapses on phone layouts (TabletResponsive breakpoint at
+  // 768pt). The iOS job runs on iPad Pro 13" so the sidebar is visible there;
+  // the Android job uses a Pixel 7 emulator which is phone-sized, so skip.
+  (device.getPlatform() === 'android' ? it.skip : it)(
+    'shows the file explorer on tablet layout',
+    async () => {
+      await expect(element(by.text('EXPLORER'))).toBeVisible();
+    },
+  );
 
   it('opens the command palette via the FAB button', async () => {
     await element(by.label('Open command palette')).tap();
@@ -59,9 +65,13 @@ describe('NomadCode IDE — E2E smoke tests', () => {
 
   it('toggles the terminal via the FAB button', async () => {
     await element(by.label('Toggle terminal')).tap();
-    await expect(element(by.text('NomadCode Terminal v0.1 (sandboxed)'))).toBeVisible();
-    // Toggle off
+    // The terminal body is an xterm.js canvas inside a WebView, so its
+    // content ("NomadCode Terminal v0.1") is invisible to Detox's native
+    // matchers. The "TERMINAL" section header is a native <Text> above the
+    // WebView — asserting on it proves the panel toggled open.
+    await expect(element(by.text('TERMINAL'))).toBeVisible();
+    // Toggle off.
     await element(by.label('Toggle terminal')).tap();
-    await expect(element(by.text('NomadCode Terminal v0.1 (sandboxed)'))).not.toBeVisible();
+    await expect(element(by.text('TERMINAL'))).not.toBeVisible();
   });
 });
