@@ -8,7 +8,6 @@
 import React, { useCallback, useRef } from 'react';
 import { View } from 'react-native';
 import WebView from 'react-native-webview';
-import type { WebView as WebViewType } from 'react-native-webview';
 import {
   buildSandboxHtml,
   ExtensionRegistry,

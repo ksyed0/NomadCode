@@ -14,7 +14,6 @@
  */
 
 import { useCallback, useRef } from 'react';
-import type WebView from 'react-native-webview';
 import type { WebViewMessageEvent } from 'react-native-webview';
 import { FileBridge } from '../terminal/FileBridge';
 import type { RNToWebView, WebViewToRN } from '../terminal/protocol';

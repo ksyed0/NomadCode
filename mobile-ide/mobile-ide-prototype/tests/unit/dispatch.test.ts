@@ -13,7 +13,7 @@ if (!(globalThis as Shim).window) {
   (globalThis as { window: typeof globalThis }).window = globalThis;
 }
 if (!(globalThis as Shim).document) {
-  (globalThis as { document: { addEventListener: () => void } }).document = {
+  (globalThis as unknown as { document: { addEventListener: () => void } }).document = {
     addEventListener: () => {},
   };
 }
