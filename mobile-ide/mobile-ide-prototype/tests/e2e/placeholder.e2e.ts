@@ -20,17 +20,25 @@
  * gated on `hasCompletedSetup`). Zustand persists that flag to AsyncStorage,
  * so dismissing the wizard once in beforeAll survives every subsequent
  * `reloadReactNative()` call in the same run.
+ *
+ * We match on the visible step-1 title "Choose your theme" rather than the
+ * wizard's testID. A testID set on a <View> inside a React Native <Modal>
+ * doesn't always reach Detox's view hierarchy on iOS while the Modal is
+ * still sliding in; the title text is a plain <Text> and shows up on both
+ * platforms once the Modal is open.
  */
 async function dismissSetupWizardIfVisible(): Promise<void> {
   try {
-    await waitFor(element(by.id('setup-wizard'))).toBeVisible().withTimeout(5000);
+    await waitFor(element(by.text('Choose your theme'))).toBeVisible().withTimeout(10000);
   } catch {
     return; // Wizard not shown — user already onboarded this install.
   }
-  await element(by.id('btn-next')).tap();          // Step 1 → 2 (theme)
-  await element(by.id('btn-next')).tap();          // Step 2 → 3 (font size)
-  await element(by.id('btn-skip')).tap();          // Step 3 "Skip for now" → completes setup
-  await waitFor(element(by.id('setup-wizard'))).not.toBeVisible().withTimeout(5000);
+  // Each step's primary button uses testID btn-next / btn-skip. Those work
+  // once we're sure the Modal is mounted (the title check above proves it).
+  await element(by.id('btn-next')).tap();   // Step 1 → 2 (theme)
+  await element(by.id('btn-next')).tap();   // Step 2 → 3 (font size)
+  await element(by.id('btn-skip')).tap();   // Step 3 "Skip for now" completes setup
+  await waitFor(element(by.text('Choose your theme'))).not.toBeVisible().withTimeout(10000);
 }
 
 describe('NomadCode IDE — E2E smoke tests', () => {
