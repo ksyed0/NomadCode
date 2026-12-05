@@ -19,7 +19,9 @@ export function useKeyboardShortcuts(shortcuts: ShortcutDefinition[]): void {
     const emitter = new NativeEventEmitter(NativeModules.KeyboardShortcuts);
     const subscription = emitter.addListener(
       'onShortcut',
-      (event: { key: string; modifiers: string[] }) => {
+      // RN 0.88 typed NativeEventEmitter listeners as `(...args: readonly Object[]) => unknown`.
+      (...args: object[]) => {
+        const event = args[0] as { key: string; modifiers: string[] };
         const match = shortcutsRef.current.find(
           (s) =>
             s.key === event.key &&

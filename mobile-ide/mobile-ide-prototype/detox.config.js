@@ -6,7 +6,26 @@ module.exports = {
       config: 'detox.jest.config.js',
     },
     jest: {
-      setupTimeout: 120000,
+      // beforeAll + dismissSetupWizardIfVisible on a cold iOS Simulator can
+      // take 2-3 min (sim boot + app install + Metro bundle). 120s is Jest's
+      // default hook timeout and we were tripping it. 5 min is loose enough
+      // for the iPad job on macos-26 runners.
+      setupTimeout: 300000,
+    },
+  },
+
+  // On failure, save a screenshot of the device + a logcat/syslog slice and
+  // the view hierarchy. These get uploaded by the CI "detox-artifacts-*"
+  // step so we can diagnose render failures that pass Detox's idle check
+  // but leave no views matching.
+  artifacts: {
+    rootDir: './artifacts',
+    plugins: {
+      log: 'failing',
+      screenshot: 'failing',
+      video: 'none',
+      instruments: 'none',
+      uiHierarchy: 'enabled',
     },
   },
 
@@ -54,7 +73,9 @@ module.exports = {
     'ipad.sim': {
       type: 'ios.simulator',
       device: {
-        type: 'iPad Pro 13-inch (M4)',
+        // M5 is the current iPad Pro on Xcode 26.4 / macos-26; the older M4
+        // name is no longer shipped with the runner image.
+        type: 'iPad Pro 13-inch (M5)',
       },
     },
     'iphone.sim': {
