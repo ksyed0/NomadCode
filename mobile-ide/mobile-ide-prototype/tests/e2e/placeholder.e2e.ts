@@ -43,6 +43,18 @@ async function dismissSetupWizardIfVisible(): Promise<void> {
 
 describe('NomadCode IDE — E2E smoke tests', () => {
   beforeAll(async () => {
+    // Metro keeps a hot-reload WebSocket open for the lifetime of the app,
+    // which Detox's idle sync treats as perpetually busy work and will block
+    // on indefinitely. Blacklist the dev-server URLs so matchers aren't
+    // stuck waiting for network silence that never comes.
+    await device.setURLBlacklist([
+      '.*8081/symbolicate.*',
+      '.*8081/.*message.*',
+      '.*8081/inspector.*',
+      '.*8081/launch-js-devtools.*',
+      '.*127\\.0\\.0\\.1:8081/.*',
+      '.*localhost:8081/.*',
+    ]);
     await device.launchApp({ newInstance: true });
     await dismissSetupWizardIfVisible();
   });

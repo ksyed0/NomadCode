@@ -6,7 +6,11 @@ module.exports = {
       config: 'detox.jest.config.js',
     },
     jest: {
-      setupTimeout: 120000,
+      // beforeAll + dismissSetupWizardIfVisible on a cold iOS Simulator can
+      // take 2-3 min (sim boot + app install + Metro bundle). 120s is Jest's
+      // default hook timeout and we were tripping it. 5 min is loose enough
+      // for the iPad job on macos-26 runners.
+      setupTimeout: 300000,
     },
   },
 
