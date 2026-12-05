@@ -43,10 +43,12 @@ async function dismissSetupWizardIfVisible(): Promise<void> {
 
 describe('NomadCode IDE — E2E smoke tests', () => {
   beforeAll(async () => {
+    await device.launchApp({ newInstance: true });
     // Metro keeps a hot-reload WebSocket open for the lifetime of the app,
     // which Detox's idle sync treats as perpetually busy work and will block
     // on indefinitely. Blacklist the dev-server URLs so matchers aren't
-    // stuck waiting for network silence that never comes.
+    // stuck waiting for network silence that never comes. Must run AFTER
+    // launchApp — Detox has no live connection to invoke on before then.
     await device.setURLBlacklist([
       '.*8081/symbolicate.*',
       '.*8081/.*message.*',
@@ -55,7 +57,6 @@ describe('NomadCode IDE — E2E smoke tests', () => {
       '.*127\\.0\\.0\\.1:8081/.*',
       '.*localhost:8081/.*',
     ]);
-    await device.launchApp({ newInstance: true });
     await dismissSetupWizardIfVisible();
   });
 
