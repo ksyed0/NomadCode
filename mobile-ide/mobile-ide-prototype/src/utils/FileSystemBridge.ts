@@ -3,7 +3,7 @@
  *
  * Supports two URI schemes transparently:
  *   file://  — standard iOS/Android file paths (including iCloud Drive paths
- *              returned by react-native-document-picker on iOS)
+ *              returned by Directory.pickDirectoryAsync() on iOS)
  *   content:// — Android Storage Access Framework (SAF) URIs returned by
  *              StorageAccessFramework.requestDirectoryPermissionsAsync()
  *
@@ -15,7 +15,7 @@
  */
 
 import * as ExpoFS from 'expo-file-system/legacy';
-import DocumentPicker from 'react-native-document-picker';
+import { Directory } from 'expo-file-system';
 import { Platform } from 'react-native';
 import type { WorkspaceRoot, WorkspaceUriType } from '../types/workspace';
 
@@ -247,13 +247,13 @@ export const FileSystemBridge = {
 export async function requestWorkspacePermission(): Promise<WorkspaceRoot | null> {
   try {
     if (Platform.OS === 'ios') {
-      const result = await DocumentPicker.pickDirectory();
-      if (!result || !result.uri) return null;
+      const picked = await Directory.pickDirectoryAsync();
+      if (!picked || !picked.uri) return null;
       // Derive a display name from the last path component of the URI.
-      const decoded = decodeURIComponent(result.uri);
+      const decoded = decodeURIComponent(picked.uri);
       const parts = decoded.replace(/\/$/, '').split('/');
       const displayName = parts[parts.length - 1] || 'Selected Folder';
-      return { uri: result.uri, uriType: 'file', displayName };
+      return { uri: picked.uri, uriType: 'file', displayName };
     }
 
     // Android — use StorageAccessFramework
@@ -264,9 +264,8 @@ export async function requestWorkspacePermission(): Promise<WorkspaceRoot | null
     const lastPart = uri.split('%3A').pop() ?? uri.split('/').pop() ?? '';
     const displayName = decodeURIComponent(lastPart) || 'Selected Folder';
     return { uri, uriType: 'saf', displayName };
-  } catch (err) {
-    // User cancelled or the picker threw — treat as cancellation.
-    if (DocumentPicker.isCancel(err)) return null;
+  } catch {
+    // The picker rejects when the user cancels; any other failure is treated the same way.
     return null;
   }
 }

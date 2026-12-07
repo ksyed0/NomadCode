@@ -13,7 +13,14 @@ class KeyboardShortcutsModule(private val reactContext: ReactApplicationContext)
 
     override fun getName(): String = "KeyboardShortcuts"
 
+    // Required by NativeEventEmitter; without them RN logs a LogBox warning in dev builds.
     @ReactMethod
+    fun addListener(eventName: String) {}
+
+    @ReactMethod
+    fun removeListeners(count: Int) {}
+
+    // Called natively from MainActivity.dispatchKeyEvent, not from JS (KeyEvent is not a bridge type).
     fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         val isCmd = event.isMetaPressed || event.isCtrlPressed
         if (!isCmd) return false
