@@ -33,4 +33,9 @@ if ! curl -sf http://localhost:8081/status | grep -q "packager-status:running"; 
   exit 1
 fi
 
+# A cold emulator image can raise "<system app> isn't responding" ANR dialogs
+# (e.g. Google Messages) that take window focus from the app under test and
+# fail every Detox action. Suppress system error dialogs for the run.
+adb shell settings put global hide_error_dialogs 1
+
 npm run test:e2e:android
