@@ -601,7 +601,6 @@ export default function App() {
     >
       <StatusBar
         barStyle={t.mode === 'dark' ? 'light-content' : 'dark-content'}
-        backgroundColor={t.bg}
       />
 
       {/* ── Status bar (top) ─────────────────────────────────────────────── */}

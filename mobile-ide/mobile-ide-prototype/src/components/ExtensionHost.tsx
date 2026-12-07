@@ -8,7 +8,6 @@
 import React, { useCallback, useRef } from 'react';
 import { View } from 'react-native';
 import WebView from 'react-native-webview';
-import type { WebView as WebViewType } from 'react-native-webview';
 import {
   buildSandboxHtml,
   ExtensionRegistry,
@@ -39,7 +38,8 @@ export default function ExtensionHost({
   onShowMessage,
   onShowError,
 }: ExtensionHostProps) {
-  const refs = useRef<Record<string, WebViewType | null>>({});
+  // react-native-webview 14: ref is the imperative handle, not the component.
+  const refs = useRef<Record<string, any | null>>({});
 
   const handleMessage = useCallback(
     (extensionId: string, data: string) => {
