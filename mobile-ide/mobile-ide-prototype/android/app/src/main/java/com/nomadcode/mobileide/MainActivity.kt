@@ -1,4 +1,5 @@
 package com.nomadcode.mobileide
+import expo.modules.splashscreen.SplashScreenManager
 
 import android.os.Build
 import android.os.Bundle
@@ -16,7 +17,10 @@ class MainActivity : ReactActivity() {
     // Set the theme to AppTheme BEFORE onCreate to support
     // coloring the background, status bar, and navigation bar.
     // This is required for expo-splash-screen.
-    setTheme(R.style.AppTheme);
+    // setTheme(R.style.AppTheme);
+    // @generated begin expo-splashscreen - expo prebuild (DO NOT MODIFY) sync-f3ff59a738c56c9a6119210cb55f0b613eb8b6af
+    SplashScreenManager.registerOnActivity(this)
+    // @generated end expo-splashscreen
     super.onCreate(null)
   }
 
@@ -41,16 +45,6 @@ class MainActivity : ReactActivity() {
           ){})
   }
 
-  override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (event.action == KeyEvent.ACTION_DOWN) {
-            val module = reactInstanceManager
-                ?.currentReactContext
-                ?.getNativeModule(KeyboardShortcutsModule::class.java)
-            if (module?.onKeyDown(event.keyCode, event) == true) return true
-        }
-        return super.dispatchKeyEvent(event)
-    }
-
   /**
     * Align the back button behavior with Android S
     * where moving root activities to background instead of finishing activities.
@@ -68,5 +62,15 @@ class MainActivity : ReactActivity() {
       // Use the default back button implementation on Android S
       // because it's doing more than [Activity.moveTaskToBack] in fact.
       super.invokeDefaultOnBackPressed()
+  }
+
+  override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+    if (event.action == KeyEvent.ACTION_DOWN) {
+      val module = reactHost
+        ?.currentReactContext
+        ?.getNativeModule(KeyboardShortcutsModule::class.java)
+      if (module?.onKeyDown(event.keyCode, event) == true) return true
+    }
+    return super.dispatchKeyEvent(event)
   }
 }
