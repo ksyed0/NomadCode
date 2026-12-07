@@ -52,16 +52,6 @@ jest.mock('../../src/stores/useSettingsStore', () => ({
   ),
 }));
 
-// Mock react-native-document-picker (not available in Jest)
-jest.mock('react-native-document-picker', () => ({
-  pickDirectory: jest.fn(),
-  isCancel: jest.fn((err) => err && err.code === 'DOCUMENT_PICKER_CANCELED'),
-  default: {
-    pickDirectory: jest.fn(),
-    isCancel: jest.fn((err) => err && err.code === 'DOCUMENT_PICKER_CANCELED'),
-  },
-}));
-
 // Mock ExtensionHost — renders null, no WebView needed in unit tests
 jest.mock('../../src/components/ExtensionHost', () => ({
   __esModule: true,

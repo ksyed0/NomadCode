@@ -75,15 +75,11 @@ jest.mock('expo-file-system/legacy', () => ({
   },
 }));
 
-// Mock react-native-document-picker for iOS picker tests
-const mockPickDirectory = jest.fn();
-const mockIsCancel = jest.fn((err) => err && err.code === 'DOCUMENT_PICKER_CANCELED');
-jest.mock('react-native-document-picker', () => ({
-  pickDirectory: (...args: unknown[]) => mockPickDirectory(...args),
-  isCancel: (err: unknown) => mockIsCancel(err),
-  default: {
-    pickDirectory: (...args: unknown[]) => mockPickDirectory(...args),
-    isCancel: (err: unknown) => mockIsCancel(err),
+// Mock the new-API Directory picker used for iOS folder selection
+const mockPickDirectoryAsync = jest.fn();
+jest.mock('expo-file-system', () => ({
+  Directory: {
+    pickDirectoryAsync: (...args: unknown[]) => mockPickDirectoryAsync(...args),
   },
 }));
 
@@ -466,7 +462,7 @@ describe('FileSystemBridge.exists — SAF path', () => {
 
 describe('requestWorkspacePermission — iOS', () => {
   it('returns a WorkspaceRoot with file uriType when user picks a folder', async () => {
-    mockPickDirectory.mockResolvedValueOnce({ uri: 'file:///var/mobile/Documents/Projects/' });
+    mockPickDirectoryAsync.mockResolvedValueOnce({ uri: 'file:///var/mobile/Documents/Projects/' });
 
     const result = await requestWorkspacePermission();
     expect(result).not.toBeNull();
@@ -475,20 +471,18 @@ describe('requestWorkspacePermission — iOS', () => {
     expect(result?.displayName).toBe('Projects');
   });
 
-  it('returns null when user cancels (no result)', async () => {
-    mockPickDirectory.mockResolvedValueOnce(null);
+  it('returns null when the picker resolves with no directory', async () => {
+    mockPickDirectoryAsync.mockResolvedValueOnce(null);
     expect(await requestWorkspacePermission()).toBeNull();
   });
 
-  it('returns null when picker throws a cancel error', async () => {
-    mockIsCancel.mockReturnValueOnce(true);
-    mockPickDirectory.mockRejectedValueOnce({ code: 'DOCUMENT_PICKER_CANCELED' });
+  it('returns null when the user cancels (picker rejects)', async () => {
+    mockPickDirectoryAsync.mockRejectedValueOnce(new Error('File picking was cancelled by the user'));
     expect(await requestWorkspacePermission()).toBeNull();
   });
 
-  it('returns null when picker throws a non-cancel error', async () => {
-    mockIsCancel.mockReturnValueOnce(false);
-    mockPickDirectory.mockRejectedValueOnce(new Error('Something went wrong'));
+  it('returns null when the picker throws an unexpected error', async () => {
+    mockPickDirectoryAsync.mockRejectedValueOnce(new Error('Something went wrong'));
     expect(await requestWorkspacePermission()).toBeNull();
   });
 });
